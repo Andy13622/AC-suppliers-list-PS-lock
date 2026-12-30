@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+html_content = r'''<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AC Supplier Database V7 — Encrypted Local Database Portal</title>
+  <title>AC Supplier Database V8 — Encrypted Local Database Portal</title>
   <style>
     :root {
       --bg-top: #041020;
@@ -32,6 +32,8 @@
       --btn-dark-hover: #111c2d;
       --btn-amber-bg: #d97706;
       --btn-amber-hover: #f59e0b;
+      --btn-teal-bg: #0d9488;
+      --btn-teal-hover: #14b8a6;
     }
 
     * {
@@ -216,6 +218,17 @@
       border-color: rgba(255, 255, 255, 0.6);
     }
 
+    .btn-change-pwd {
+      background: linear-gradient(180deg, #14b8a6 0%, var(--btn-teal-bg) 100%);
+      border-color: rgba(153, 246, 228, 0.4);
+      color: #ffffff;
+    }
+
+    .btn-change-pwd:hover:not(:disabled):not(.disabled) {
+      background: linear-gradient(180deg, #2dd4bf 0%, #0d9488 100%);
+      border-color: rgba(255, 255, 255, 0.6);
+    }
+
     .btn-export-json {
       background: var(--btn-dark-bg);
       border-color: rgba(255, 255, 255, 0.32);
@@ -391,9 +404,11 @@
     .search-panel {
       padding: 1.45rem 1.6rem 1.55rem;
       display: grid;
-      grid-template-columns: 1.85fr 1.15fr 1fr auto;
+      grid-template-columns: 1.85fr 1.25fr 1fr auto;
       gap: 1.1rem;
       align-items: end;
+      position: relative;
+      z-index: 50;
     }
 
     @media (max-width: 960px) {
@@ -479,6 +494,168 @@
     .update-mode select option {
       background: #0a1b30;
       color: #ffffff;
+    }
+
+    /* Multi-Select Category Dropdown */
+    .multiselect-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .multiselect-trigger {
+      width: 100%;
+      height: 44px;
+      background: var(--input-glass);
+      border: 1px solid var(--input-border);
+      color: var(--text-white);
+      padding: 0 2.2rem 0 0.95rem;
+      border-radius: 7px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      position: relative;
+      transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.16);
+    }
+
+    .multiselect-trigger:hover:not(:disabled),
+    .multiselect-trigger.open:not(:disabled) {
+      background: rgba(112, 140, 170, 0.52);
+      border-color: rgba(255, 255, 255, 0.88);
+    }
+
+    .multiselect-trigger:focus:not(:disabled) {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+    }
+
+    .multiselect-trigger:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .multiselect-trigger-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .multiselect-arrow {
+      position: absolute;
+      right: 0.75rem;
+      width: 15px;
+      height: 15px;
+      color: rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      transition: transform 0.2s ease;
+    }
+
+    .multiselect-trigger.open .multiselect-arrow {
+      transform: rotate(180deg);
+    }
+
+    .multiselect-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: #0a1b30;
+      border: 1px solid rgba(215, 232, 250, 0.45);
+      border-radius: 9px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65);
+      z-index: 200;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .multiselect-menu.open {
+      display: flex;
+    }
+
+    .multiselect-menu-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.58rem 0.85rem;
+      background: rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      gap: 0.5rem;
+    }
+
+    .multiselect-select-all {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #ffffff;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .multiselect-clear-link {
+      background: none;
+      border: none;
+      color: #93c5fd;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0.15rem 0.3rem;
+      border-radius: 4px;
+    }
+
+    .multiselect-clear-link:hover {
+      text-decoration: underline;
+      color: #ffffff;
+    }
+
+    .multiselect-list {
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 0.35rem 0;
+    }
+
+    .multiselect-option {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.48rem 0.85rem;
+      font-size: 0.88rem;
+      color: #e2ecf7;
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s ease;
+    }
+
+    .multiselect-option:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .multiselect-option input[type="checkbox"],
+    .multiselect-select-all input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #14b8a6;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .multiselect-empty {
+      padding: 0.8rem 0.85rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      font-style: italic;
+      text-align: center;
     }
 
     .grid {
@@ -741,7 +918,7 @@
 <header>
   <div class="brand">
     <div class="brand-title-row">
-      <h1>AC Supplier Database V7</h1>
+      <h1>AC Supplier Database V8</h1>
       <span class="brand-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16">
           <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -761,12 +938,19 @@
       </select>
     </div>
 
-    <button class="btn btn-password" id="passwordActionBtn" title="Set, change, or unlock/lock password">
+    <button class="btn btn-password" id="passwordActionBtn" title="Set, unlock, or lock portal">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
         <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
         <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
       </svg>
       <span id="passwordBtnLabel">Set Password</span>
+    </button>
+
+    <button class="btn btn-change-pwd" id="changePasswordBtn" disabled title="Change your portal password and re-encrypt local database">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+      </svg>
+      Change Password
     </button>
 
     <label class="btn btn-primary disabled" id="loadFileLabel" for="fileInput" title="Load a CSV or JSON supplier file into encrypted local browser storage">
@@ -854,10 +1038,27 @@
     </div>
 
     <div class="field-group">
-      <label for="categoryFilter">Filter by Category</label>
-      <select id="categoryFilter" disabled>
-        <option value="">All Categories (0)</option>
-      </select>
+      <label id="categoryFilterLabel">Filter by Category (Multi-Select)</label>
+      <div class="multiselect-wrap" id="categoryMultiWrap">
+        <button type="button" class="multiselect-trigger" id="categoryTrigger" disabled aria-haspopup="listbox" aria-expanded="false">
+          <span class="multiselect-trigger-text" id="categoryTriggerText">All Categories (0)</span>
+          <svg class="multiselect-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+        <div class="multiselect-menu" id="categoryMenu" role="listbox" aria-multiselectable="true">
+          <div class="multiselect-menu-header">
+            <label class="multiselect-select-all">
+              <input type="checkbox" id="selectAllCategories" />
+              <span>Select All</span>
+            </label>
+            <button type="button" class="multiselect-clear-link" id="clearCategoriesLink">Clear</button>
+          </div>
+          <div class="multiselect-list" id="categoryList">
+            <div class="multiselect-empty">No categories loaded</div>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div class="field-group">
@@ -885,6 +1086,11 @@
       First-time setup: create a password to protect this portal. Your password is verified using PBKDF2-SHA256 (250,000 iterations), and all CSV/JSON data is AES-GCM encrypted before saving to local storage.
     </p>
 
+    <div class="field-group" id="fieldGroup0" style="display: none;">
+      <label for="modalInput0" id="modalLabel0">Current Password</label>
+      <input type="password" id="modalInput0" placeholder="Enter current password" />
+    </div>
+
     <div class="field-group" id="fieldGroup1">
       <label for="modalInput1" id="modalLabel1">New Password</label>
       <input type="password" id="modalInput1" placeholder="Enter password" required minlength="4" />
@@ -907,22 +1113,30 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const AUTH_KEY = "ac_supplier_v7_auth";
-  const ENC_DB_KEY = "ac_supplier_v7_enc_db";
-  const META_KEY = "ac_supplier_v7_enc_meta";
+  const AUTH_KEY = "ac_supplier_v8_auth";
+  const ENC_DB_KEY = "ac_supplier_v8_enc_db";
+  const META_KEY = "ac_supplier_v8_enc_meta";
   const PBKDF2_ITERATIONS = 250000;
 
   // In-memory state only — never stored unencrypted
   let database = [];
   let currentFiltered = [];
+  let availableCategories = [];
+  let selectedCategories = new Set(); // Stores exact category strings
   let sessionKey = null;       // CryptoKey (AES-GCM 256) kept in memory only while unlocked
   let isUnlocked = false;
-  let currentModalMode = "setup"; // "setup" | "unlock" | "clear"
+  let currentModalMode = "setup"; // "setup" | "unlock" | "change" | "clear"
 
   // DOM Elements
   const supplierGrid = document.getElementById("supplierGrid");
   const searchNameInput = document.getElementById("searchName");
-  const categoryFilterSelect = document.getElementById("categoryFilter");
+  const categoryMultiWrap = document.getElementById("categoryMultiWrap");
+  const categoryTrigger = document.getElementById("categoryTrigger");
+  const categoryTriggerText = document.getElementById("categoryTriggerText");
+  const categoryMenu = document.getElementById("categoryMenu");
+  const selectAllCategories = document.getElementById("selectAllCategories");
+  const clearCategoriesLink = document.getElementById("clearCategoriesLink");
+  const categoryList = document.getElementById("categoryList");
   const categorySearchInput = document.getElementById("categorySearch");
   const clearFiltersBtn = document.getElementById("clearFiltersBtn");
   const fileInput = document.getElementById("fileInput");
@@ -932,6 +1146,7 @@
   const resetDbBtn = document.getElementById("resetDbBtn");
   const passwordActionBtn = document.getElementById("passwordActionBtn");
   const passwordBtnLabel = document.getElementById("passwordBtnLabel");
+  const changePasswordBtn = document.getElementById("changePasswordBtn");
   const statusDot = document.getElementById("statusDot");
   const dbStatusText = document.getElementById("dbStatusText");
   const securityBadge = document.getElementById("securityBadge");
@@ -945,9 +1160,12 @@
   const authForm = document.getElementById("authForm");
   const modalTitle = document.getElementById("modalTitle");
   const modalDesc = document.getElementById("modalDesc");
+  const fieldGroup0 = document.getElementById("fieldGroup0");
   const fieldGroup2 = document.getElementById("fieldGroup2");
+  const modalLabel0 = document.getElementById("modalLabel0");
   const modalLabel1 = document.getElementById("modalLabel1");
   const modalLabel2 = document.getElementById("modalLabel2");
+  const modalInput0 = document.getElementById("modalInput0");
   const modalInput1 = document.getElementById("modalInput1");
   const modalInput2 = document.getElementById("modalInput2");
   const modalError = document.getElementById("modalError");
@@ -1008,7 +1226,7 @@
     const encoded = new TextEncoder().encode(plaintext);
     const cipherBuf = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
     return {
-      v: 7,
+      v: 8,
       alg: "AES-GCM",
       iv: bytesToB64(iv),
       data: bytesToB64(new Uint8Array(cipherBuf))
@@ -1049,8 +1267,11 @@
     currentModalMode = mode;
     modalError.textContent = "";
     modalError.classList.remove("show");
+    modalInput0.value = "";
     modalInput1.value = "";
     modalInput2.value = "";
+    fieldGroup0.style.display = "none";
+    modalInput0.required = false;
 
     if (mode === "setup") {
       modalTitle.textContent = "Set & Save Password";
@@ -1074,6 +1295,22 @@
       modalInput2.required = false;
       modalSubmitBtn.textContent = "Unlock";
       modalCancelBtn.style.display = "inline-flex";
+    } else if (mode === "change") {
+      modalTitle.textContent = "Change Password";
+      modalDesc.textContent =
+        "Enter your current password and choose a new password. Your locally stored supplier database will be re-encrypted with the new key.";
+      fieldGroup0.style.display = "flex";
+      modalInput0.required = true;
+      modalLabel0.textContent = "Current Password";
+      modalInput0.placeholder = "Enter current password";
+      modalLabel1.textContent = "New Password (min 4 chars)";
+      modalLabel2.textContent = "Confirm New Password";
+      modalInput1.placeholder = "Enter new password";
+      modalInput2.placeholder = "Re-enter new password";
+      fieldGroup2.style.display = "flex";
+      modalInput2.required = true;
+      modalSubmitBtn.textContent = "Update Password";
+      modalCancelBtn.style.display = "inline-flex";
     } else if (mode === "clear") {
       modalTitle.textContent = "Confirm Clear Database (Double Password)";
       modalDesc.textContent =
@@ -1089,7 +1326,7 @@
     }
 
     authModal.classList.add("open");
-    setTimeout(() => modalInput1.focus(), 50);
+    setTimeout(() => (mode === "change" ? modalInput0 : modalInput1).focus(), 50);
   }
 
   function closeModal() {
@@ -1109,6 +1346,7 @@
 
   authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const p0 = modalInput0.value;
     const p1 = modalInput1.value;
     const p2 = modalInput2.value;
 
@@ -1124,7 +1362,7 @@
       const salt = crypto.getRandomValues(new Uint8Array(16));
       const hashBits = await derivePBKDF2Bits(p1, salt, PBKDF2_ITERATIONS);
       const authRecord = {
-        v: 7,
+        v: 8,
         kdf: "PBKDF2-SHA256",
         iterations: PBKDF2_ITERATIONS,
         salt: bytesToB64(salt),
@@ -1156,6 +1394,41 @@
       return;
     }
 
+    if (currentModalMode === "change") {
+      const ok = await verifyPassword(p0);
+      if (!ok) {
+        showModalError("Current password is incorrect.");
+        return;
+      }
+      if (p1.length < 4) {
+        showModalError("New password must be at least 4 characters long.");
+        return;
+      }
+      if (p1 !== p2) {
+        showModalError("New passwords do not match. Please re-enter.");
+        return;
+      }
+      const newSalt = crypto.getRandomValues(new Uint8Array(16));
+      const newHashBits = await derivePBKDF2Bits(p1, newSalt, PBKDF2_ITERATIONS);
+      const newKey = await deriveAESKey(p1, newSalt, PBKDF2_ITERATIONS);
+      const newAuthRecord = {
+        v: 8,
+        kdf: "PBKDF2-SHA256",
+        iterations: PBKDF2_ITERATIONS,
+        salt: bytesToB64(newSalt),
+        hash: bytesToB64(newHashBits)
+      };
+      localStorage.setItem(AUTH_KEY, JSON.stringify(newAuthRecord));
+      sessionKey = newKey;
+      // Re-encrypt existing data & metadata with the new key
+      if (localStorage.getItem(ENC_DB_KEY) || database.length > 0) {
+        await saveEncryptedDatabase(lastMetaLabel || undefined);
+      }
+      closeModal();
+      showToast("Password changed & local database re-encrypted.");
+      return;
+    }
+
     if (currentModalMode === "clear") {
       if (!p1 || !p2) {
         showModalError("Please enter your password in both fields.");
@@ -1174,9 +1447,10 @@
       localStorage.removeItem(META_KEY);
       database = [];
       currentFiltered = [];
+      selectedCategories.clear();
       searchNameInput.value = "";
-      categoryFilterSelect.value = "";
       categorySearchInput.value = "";
+      closeCategoryMenu();
       closeModal();
       populateCategoryDropdown();
       updateStatusUI();
@@ -1199,6 +1473,7 @@
     const enabled = isUnlocked && pwdSet;
 
     // Header controls
+    changePasswordBtn.disabled = !enabled;
     fileInput.disabled = !enabled;
     loadFileLabel.classList.toggle("disabled", !enabled);
     importModeSelect.disabled = !enabled;
@@ -1207,9 +1482,10 @@
 
     // Search controls
     searchNameInput.disabled = !enabled;
-    categoryFilterSelect.disabled = !enabled;
+    categoryTrigger.disabled = !enabled;
     categorySearchInput.disabled = !enabled;
     clearFiltersBtn.disabled = !enabled;
+    if (!enabled) closeCategoryMenu();
 
     // Security badge
     if (enabled) {
@@ -1234,15 +1510,102 @@
       sessionKey = null;
       database = [];
       currentFiltered = [];
+      selectedCategories.clear();
       searchNameInput.value = "";
-      categoryFilterSelect.value = "";
       categorySearchInput.value = "";
+      closeCategoryMenu();
       populateCategoryDropdown();
       syncLockUI();
       showToast("Portal locked. Plaintext data cleared from memory.");
     } else {
       openModal("unlock");
     }
+  });
+
+  changePasswordBtn.addEventListener("click", () => {
+    if (!hasSavedPassword()) {
+      openModal("setup");
+      return;
+    }
+    if (!isUnlocked) {
+      openModal("unlock");
+      return;
+    }
+    openModal("change");
+  });
+
+  // ---- Multi-Select Category Control ----
+  function closeCategoryMenu() {
+    categoryMenu.classList.remove("open");
+    categoryTrigger.classList.remove("open");
+    categoryTrigger.setAttribute("aria-expanded", "false");
+  }
+
+  categoryTrigger.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (categoryTrigger.disabled) return;
+    const isOpen = categoryMenu.classList.toggle("open");
+    categoryTrigger.classList.toggle("open", isOpen);
+    categoryTrigger.setAttribute("aria-expanded", isOpen ? "true" : "false");
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!categoryMultiWrap.contains(e.target)) {
+      closeCategoryMenu();
+    }
+  });
+
+  function updateCategoryTriggerText() {
+    const total = availableCategories.length;
+    const sel = selectedCategories.size;
+
+    if (total === 0) {
+      categoryTriggerText.textContent = "All Categories (0)";
+      selectAllCategories.checked = false;
+      selectAllCategories.indeterminate = false;
+      return;
+    }
+
+    if (sel === 0) {
+      categoryTriggerText.textContent = `Select Categories (${total} available)`;
+      selectAllCategories.checked = false;
+      selectAllCategories.indeterminate = false;
+    } else if (sel === total) {
+      categoryTriggerText.textContent = `All Categories Selected (${total})`;
+      selectAllCategories.checked = true;
+      selectAllCategories.indeterminate = false;
+    } else if (sel === 1) {
+      const only = Array.from(selectedCategories)[0];
+      categoryTriggerText.textContent = only;
+      selectAllCategories.checked = false;
+      selectAllCategories.indeterminate = true;
+    } else {
+      categoryTriggerText.textContent = `${sel} of ${total} Categories Selected`;
+      selectAllCategories.checked = false;
+      selectAllCategories.indeterminate = true;
+    }
+  }
+
+  selectAllCategories.addEventListener("change", () => {
+    if (selectAllCategories.checked) {
+      selectedCategories = new Set(availableCategories);
+    } else {
+      selectedCategories.clear();
+    }
+    const checkboxes = categoryList.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => {
+      cb.checked = selectedCategories.has(cb.value);
+    });
+    updateCategoryTriggerText();
+    renderSuppliers();
+  });
+
+  clearCategoriesLink.addEventListener("click", () => {
+    selectedCategories.clear();
+    const checkboxes = categoryList.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => { cb.checked = false; });
+    updateCategoryTriggerText();
+    renderSuppliers();
   });
 
   // ---- Status & Database Helpers ----
@@ -1353,25 +1716,53 @@
   }
 
   function populateCategoryDropdown() {
-    const currentSelection = categoryFilterSelect.value;
     const categories = new Set();
-
     database.forEach(item => {
       if (item["Category"]) categories.add(item["Category"]);
     });
 
-    const sorted = Array.from(categories).sort((a, b) => a.localeCompare(b));
-    categoryFilterSelect.innerHTML = `<option value="">All Categories (${sorted.length})</option>`;
-    sorted.forEach(cat => {
-      const opt = document.createElement("option");
-      opt.value = cat;
-      opt.textContent = cat;
-      categoryFilterSelect.appendChild(opt);
+    availableCategories = Array.from(categories).sort((a, b) => a.localeCompare(b));
+
+    // Keep only still-valid selections
+    selectedCategories.forEach(cat => {
+      if (!categories.has(cat)) selectedCategories.delete(cat);
     });
 
-    if (sorted.includes(currentSelection)) {
-      categoryFilterSelect.value = currentSelection;
+    if (availableCategories.length === 0) {
+      categoryList.innerHTML = `<div class="multiselect-empty">No categories loaded</div>`;
+      updateCategoryTriggerText();
+      return;
     }
+
+    categoryList.innerHTML = "";
+    availableCategories.forEach(cat => {
+      const label = document.createElement("label");
+      label.className = "multiselect-option";
+
+      const cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.value = cat;
+      cb.checked = selectedCategories.has(cat);
+
+      cb.addEventListener("change", () => {
+        if (cb.checked) {
+          selectedCategories.add(cat);
+        } else {
+          selectedCategories.delete(cat);
+        }
+        updateCategoryTriggerText();
+        renderSuppliers();
+      });
+
+      const span = document.createElement("span");
+      span.textContent = cat;
+
+      label.appendChild(cb);
+      label.appendChild(span);
+      categoryList.appendChild(label);
+    });
+
+    updateCategoryTriggerText();
   }
 
   function escapeHtml(str) {
@@ -1385,7 +1776,7 @@
   function hasActiveSearch() {
     return Boolean(
       searchNameInput.value.trim() ||
-      categoryFilterSelect.value.trim() ||
+      selectedCategories.size > 0 ||
       categorySearchInput.value.trim()
     );
   }
@@ -1407,7 +1798,7 @@
           <p>
             ${hasSavedPassword()
               ? "Click <strong>Unlock Portal</strong> in the header and enter your password to unlock Load, Export, and decrypt your locally stored supplier data."
-              : "Click <strong>Set Password</strong> to create your PBKDF2-protected password before using AC Supplier Database V7."}
+              : "Click <strong>Set Password</strong> to create your PBKDF2-protected password before using AC Supplier Database V8."}
           </p>
         </div>
       `;
@@ -1422,7 +1813,7 @@
         <div class="empty-state glass-panel">
           <h3>No Suppliers Loaded (0 Records)</h3>
           <p>
-            This V7 portal contains zero built-in supplier data. Click <strong>Load CSV / JSON</strong> in the header to import and AES-GCM encrypt your supplier file into local storage.
+            This V8 portal contains zero built-in supplier data. Click <strong>Load CSV / JSON</strong> in the header to import and AES-GCM encrypt your supplier file into local storage.
           </p>
         </div>
       `;
@@ -1432,12 +1823,12 @@
     if (!hasActiveSearch()) {
       currentFiltered = [];
       updateExportButtons();
-      recordCounter.textContent = `0 of ${database.length} suppliers displayed (hidden until search)`;
+      recordCounter.textContent = `0 of ${database.length} suppliers displayed (hidden until search or category selected)`;
       supplierGrid.innerHTML = `
         <div class="empty-state glass-panel">
           <h3>Suppliers Are Hidden by Default</h3>
           <p>
-            Enter a supplier name/keyword or select a category above to display matching suppliers from your encrypted local database (${database.length} loaded).
+            Enter a supplier name/keyword or use <strong>Filter by Category (Multi-Select / Select All)</strong> above to display matching suppliers from your encrypted local database (${database.length} loaded).
           </p>
         </div>
       `;
@@ -1445,8 +1836,9 @@
     }
 
     const nameQuery = searchNameInput.value.trim().toLowerCase();
-    const selectedCategory = categoryFilterSelect.value.trim().toLowerCase();
     const categoryQuery = categorySearchInput.value.trim().toLowerCase();
+    const hasCatSelection = selectedCategories.size > 0;
+    const selectedCatsLower = new Set(Array.from(selectedCategories).map(c => c.toLowerCase()));
 
     const filtered = database.filter(sup => {
       const sName = (sup["Supplier name"] || "").toLowerCase();
@@ -1462,7 +1854,7 @@
         sProd.includes(nameQuery) ||
         sContact.includes(nameQuery);
 
-      const matchesCatDropdown = !selectedCategory || sCat === selectedCategory;
+      const matchesCatDropdown = !hasCatSelection || selectedCatsLower.has(sCat);
       const matchesCatKeyword = !categoryQuery || sCat.includes(categoryQuery);
 
       return matchesName && matchesCatDropdown && matchesCatKeyword;
@@ -1680,13 +2072,16 @@
 
   // ---- Event Listeners ----
   searchNameInput.addEventListener("input", renderSuppliers);
-  categoryFilterSelect.addEventListener("change", renderSuppliers);
   categorySearchInput.addEventListener("input", renderSuppliers);
 
   clearFiltersBtn.addEventListener("click", () => {
     searchNameInput.value = "";
-    categoryFilterSelect.value = "";
     categorySearchInput.value = "";
+    selectedCategories.clear();
+    const checkboxes = categoryList.querySelectorAll('input[type="checkbox"]');
+    checkboxes.forEach(cb => { cb.checked = false; });
+    updateCategoryTriggerText();
+    closeCategoryMenu();
     renderSuppliers();
   });
 
@@ -1733,10 +2128,10 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `suppliers_database_v7_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `suppliers_database_v8_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast("Exported current V7 database to JSON.");
+    showToast("Exported current V8 database to JSON.");
   });
 
   resetDbBtn.addEventListener("click", () => {
@@ -1793,7 +2188,7 @@
       ];
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, "Searched Suppliers");
-      XLSX.writeFile(wb, `searched_suppliers_v7_${dateStr}.xlsx`);
+      XLSX.writeFile(wb, `searched_suppliers_v8_${dateStr}.xlsx`);
       showToast(`Exported ${currentFiltered.length} searched rows to Excel (.xlsx).`);
     } else {
       const escapeCsv = val => `"${String(val).replace(/"/g, '""')}"`;
@@ -1807,7 +2202,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `searched_suppliers_v7_${dateStr}.csv`;
+      a.download = `searched_suppliers_v8_${dateStr}.csv`;
       a.click();
       URL.revokeObjectURL(url);
       showToast(`Exported ${currentFiltered.length} searched rows to CSV (Excel compatible).`);
@@ -1826,7 +2221,13 @@
 
     const filterParts = [];
     if (searchNameInput.value.trim()) filterParts.push(`Keyword: "${searchNameInput.value.trim()}"`);
-    if (categoryFilterSelect.value.trim()) filterParts.push(`Category: "${categoryFilterSelect.value.trim()}"`);
+    if (selectedCategories.size > 0) {
+      if (selectedCategories.size === availableCategories.length) {
+        filterParts.push(`Categories: All (${availableCategories.length})`);
+      } else {
+        filterParts.push(`Categories: ${Array.from(selectedCategories).join(", ")}`);
+      }
+    }
     if (categorySearchInput.value.trim()) filterParts.push(`Category Keyword: "${categorySearchInput.value.trim()}"`);
     const filterSummary = filterParts.length ? filterParts.join(" | ") : "All";
     const generatedAt = new Date().toLocaleString();
@@ -1860,7 +2261,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>AC Supplier Search Results — V7 Export</title>
+  <title>AC Supplier Search Results — V8 Export</title>
   <style>
     @page { size: landscape; margin: 10mm; }
     * { box-sizing: border-box; }
@@ -1916,7 +2317,7 @@
   </style>
 </head>
 <body>
-  <h1>AC Supplier Directory V7 — Searched Results</h1>
+  <h1>AC Supplier Directory V8 — Searched Results</h1>
   <div class="meta">
     <strong>Total Results:</strong> ${currentFiltered.length} &nbsp;|&nbsp;
     <strong>Filters:</strong> ${escapeHtml(filterSummary)} &nbsp;|&nbsp;
@@ -1954,7 +2355,7 @@
   exportExcelBtn.addEventListener("click", exportSearchedToExcel);
   exportPdfBtn.addEventListener("click", exportSearchedToPDF);
 
-  // Initialize V7
+  // Initialize V8
   (function init() {
     syncLockUI();
     if (!hasSavedPassword()) {
@@ -1966,3 +2367,10 @@
 </script>
 </body>
 </html>
+'''
+
+filename = "AC Suppliers List V8.html"
+with open(filename, "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print(f"Saved {filename} ({len(html_content)} bytes)")
